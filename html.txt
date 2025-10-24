@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>AutoSaveFi 💰</title>
+  <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.min.js"></script>
+</head>
+<body style="font-family:sans-serif; text-align:center; margin-top:60px;">
+  <h1 style="color:#0b84ff;">AutoSaveFi</h1>
+  <button id="connect">Connect Wallet</button><br><br>
+  <input id="amount" type="number" placeholder="Amount in ETH"><br><br>
+  <button id="save">Save Money</button>
+  <button id="balance">Check Balance</button>
+  <button id="withdraw">Withdraw</button>
+  <p id="msg"></p>
+
+  <script>
+    // const address = "0x1234abcd5678efgh...";
+    const abi = [
+      {"inputs":[],"name":"saveMoney","outputs":[],"stateMutability":"payable","type":"function"},
+      {"inputs":[],"name":"checkBalance","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
+      {"inputs":[],"name":"withdrawMoney","outputs":[],"stateMutability":"nonpayable","type":"function"}
+    ];
+
+    let provider, signer, contract;
+    const msg = document.getElementById("msg");
+
+    document.getElementById("connect").onclick = async () => {
+      await window.ethereum.request({ method: "eth_requestAccounts" });
+      provider = new ethers.providers.Web3Provider(window.ethereum);
+      signer = provider.getSigner();
+      contract = new ethers.Contract(address, abi, signer);
+      msg.innerText = "✅ Wallet Connected!";
+    };
+
+    document.getElementById("save").onclick = async () => {
+      const amount = document.getElementById("amount").value;
+      const tx = await contract.saveMoney({ value: ethers.utils.parseEther(amount) });
+      await tx.wait();
+      msg.innerText = "💰 Money Saved!";
+    };
+
+    document.getElementById("balance").onclick = async () => {
+      const bal = await contract.checkBalance();
+      msg.innerText = "Balance: " + ethers.utils.formatEther(bal) + " ETH";
+    };
+
+    document.getElementById("withdraw").onclick = async () => {
+      const tx = await contract.withdrawMoney();
+      await tx.wait();
+      msg.innerText = "✅ Withdrawn!";
+    };
+  </script>
+</body>
+</html>
